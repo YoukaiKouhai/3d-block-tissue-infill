@@ -1,0 +1,32 @@
+[
+  {
+    "config": {
+      "seed": 0,
+      "box_x": 17,
+      "box_y": 20,
+      "box_z": 13,
+      "r_max": 3,
+      "max_stones": 25
+    },
+    "sha256": "e8f083267a0e128e66d8679233f803b6afdbe639abb8e31e1cf5849022e7a359"
+  },
+  {
+    "config": {
+      "seed": 1
+    },
+    "sha256": "6bc36a424793f1aee136947d26a4f6181e1538a2dfd81c91e16e1275b59518b9"
+  },
+  {
+    "config": {
+      "seed": 4294967295,
+      "box_x": 22,
+      "box_y": 21,
+      "box_z": 18,
+      "r_max": 3,
+      "r_min": 0.3,
+      "target_solid_fraction": 1,
+      "max_stones": 200
+    },
+    "sha256": "5a1c42022028b70a39185c9f98200224401b8b5ea1336d22fac7ef2e7a1b3f3d"
+  }
+]
