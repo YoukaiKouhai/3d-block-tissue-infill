@@ -37,6 +37,16 @@ try {
     await page.locator('#exportSTL').click();
     if(!(await file).suggestedFilename().endsWith('_seed42.stl'))throw Error('STL download failed');
     console.log(await page.locator('#meshStatus').textContent());
+    await page.locator('#sliceNow').click();
+    await page.waitForSelector('#gcode:enabled',{timeout:90000});
+    if(!(await page.locator('#sliceReport').innerText()).includes('Self-check passed'))throw Error('Missing slice verification');
+    await page.locator('#pathLayer').fill('2');
+    const output=page.waitForEvent('download');await page.locator('#gcode').click();
+    const downloaded=await output;
+    if(!downloaded.suggestedFilename().endsWith('_seed42.gcode')||await downloaded.failure())throw Error('G-code export failed');
+    console.log(await page.locator('#sliceReport').innerText());
+    await page.locator('#printer').selectOption('x1c');
+    if(await page.locator('#gcode').isVisible())throw Error('Bambu G-code must be hidden');
   } finally {
     await browser.close();
   }
