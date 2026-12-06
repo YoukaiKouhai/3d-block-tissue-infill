@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tissue Infill Studio</title>
+    <link rel="stylesheet" href="./studio.css" />
+  </head>
+  <body>
+    <header>
+      <b>Tissue Infill <span>Studio</span></b>
+      <details>
+        <summary>About &amp; limits</summary>
+        <p>
+          All computation stays in this browser. The solid-mode preview shows
+          nominal spheres. Surface noise applies during exact meshing. Void mode
+          and STL boundaries require Python.
+        </p>
+        <p>
+          90% solid is unlikely. Printed TPU is much stiffer than real tissue.
+          FDM layers are anisotropic, side-wall attachments can sag, and trapped
+          supports cannot be removed. A nonzero time budget makes results
+          machine-dependent.
+        </p>
+      </details>
+    </header>
+    <main>
+      <aside>
+        <h1>Block design</h1>
+        <form id="controls">
+          <label
+            >Printer<select id="printer">
+              <option value="ender3v3se">Creality Ender 3 V3 SE</option>
+              <option value="x1c">Bambu X1 Carbon</option>
+              <option value="h2d">Bambu H2D</option>
+            </select></label
+          >
+          <label
+            >Seed<input id="seed" inputmode="numeric" required pattern="[0-9]+"
+          /></label>
+          <div class="row">
+            <button type="button" id="random">Random seed</button
+            ><button type="button" id="next">Next seed</button>
+          </div>
+          <div id="basic"></div>
+          <details>
+            <summary>Advanced settings</summary>
+            <div id="advanced"></div>
+            <label class="check"
+              ><input id="pore_check" type="checkbox" /> Check top-connected
+              pores</label
+            >
+            <p>Use a zero time budget for reproducible results.</p>
+          </details>
+          <button class="primary">Generate preview</button
+          ><button type="button" id="cancel" disabled>Cancel</button>
+        </form>
+        <p id="message" role="alert"></p>
+      </aside>
+      <section>
+        <h2>Layer preview</h2>
+        <div id="scene" aria-label="Interactive 3D preview"></div>
+        <label class="layer"
+          >Layer <output id="cut"></output
+          ><input type="range" id="layer" min="1" value="1" max="1"
+        /></label>
+        <p id="status" role="status"></p>
+        <progress hidden></progress>
+        <dl id="stats"></dl>
+        <ul id="warnings"></ul>
+        <button id="raise" hidden>Raise limits and regenerate</button>
+        <details>
+          <summary>Stone-list SHA-256</summary>
+          <code id="digest"></code>
+        </details>
+        <div class="row">
+          <button id="share" disabled>Copy link</button
+          ><button id="download" disabled>Export config.json</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

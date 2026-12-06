@@ -1,0 +1,157 @@
+:root {
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+  color: #243731;
+  background: #f5f6ef;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header {
+  background: #163d34;
+  color: white;
+  padding: 14px max(4vw, 20px);
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+}
+header b {
+  font-size: 1.3rem;
+  white-space: nowrap;
+}
+header span {
+  font-weight: 400;
+  color: #b1d9c2;
+}
+header details {
+  max-width: 44rem;
+}
+main {
+  max-width: 1440px;
+  margin: auto;
+  padding: 24px 4vw;
+  display: grid;
+  grid-template-columns: minmax(230px, 310px) minmax(0, 1fr);
+  gap: 4vw;
+}
+h1,
+h2 {
+  font:
+    600 1.6rem Georgia,
+    serif;
+  margin: 0 0 14px;
+}
+label {
+  display: grid;
+  grid-template-columns: 1fr 6em;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 0.91rem;
+}
+select {
+  grid-column: 1/-1;
+}
+input,
+button,
+select {
+  font: inherit;
+  border: 1px solid #aab6aa;
+  border-radius: 5px;
+  padding: 6px;
+  color: inherit;
+  background: white;
+  min-width: 0;
+}
+input[type="range"] {
+  accent-color: #196954;
+  width: 100%;
+  grid-column: 1/-1;
+}
+button {
+  cursor: pointer;
+  padding: 7px 12px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary {
+  background: #22624d;
+  color: white;
+  margin: 10px 4px 0 0;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details {
+  margin: 8px 0;
+}
+#scene {
+  height: clamp(320px, 53vh, 650px);
+  background: #e3ebe1;
+  border: 1px solid #bbcbbd;
+  border-radius: 10px;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+}
+.layer {
+  grid-template-columns: auto 1fr;
+}
+output {
+  text-align: right;
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+dt {
+  font-size: 0.8em;
+  color: #54645d;
+}
+dd {
+  margin: 0;
+  font-weight: 650;
+}
+code {
+  overflow-wrap: anywhere;
+}
+#status {
+  white-space: pre-line;
+}
+#message,
+#warnings {
+  color: #834521;
+}
+.check {
+  display: flex;
+}
+progress {
+  width: 100%;
+}
+@media (max-width: 720px) {
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  section {
+    order: -1;
+  }
+  dl {
+    grid-template-columns: 1fr 1fr;
+  }
+}
