@@ -1,7 +1,8 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 export function preview(host) {
-  const renderer = new T.WebGLRenderer({ antialias: true });
+  const renderer = new T.WebGLRenderer({ antialias: true, stencil: true });
+  renderer.localClippingEnabled = true;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0xe3ebe1);
   host.append(renderer.domElement);
@@ -16,7 +17,7 @@ export function preview(host) {
   light.position.set(-30, -45, 70);
   scene.add(light);
   const clip = new T.Plane(new T.Vector3(0, 0, -1), 0);
-  let group;
+  let group, cap;
   const dispose = () => {
     if (group) {
       scene.remove(group);
@@ -36,9 +37,24 @@ export function preview(host) {
   return {
     layer(z) {
       clip.constant = z;
+      if(cap) cap.position.z=z;
       draw();
     },
+    exact(c,mesh){
+      dispose();group=new T.Group();scene.add(group);
+      renderer.clippingPlanes=[];
+      const geo=new T.BufferGeometry();
+      geo.setAttribute("position",new T.BufferAttribute(mesh.vertProperties,3));geo.setIndex(new T.BufferAttribute(mesh.triVerts,1));geo.computeVertexNormals();
+      for(const [side,op] of [[T.BackSide,T.IncrementWrapStencilOp],[T.FrontSide,T.DecrementWrapStencilOp]]){
+        const material=new T.MeshBasicMaterial({side,depthWrite:false,depthTest:false,colorWrite:false,clippingPlanes:[clip],stencilWrite:true,stencilFunc:T.AlwaysStencilFunc,stencilZPass:op,stencilZFail:op,stencilFail:op});
+        const surface=new T.Mesh(geo,material);surface.renderOrder=1;group.add(surface);
+      }
+      cap=new T.Mesh(new T.PlaneGeometry(c.box_x,c.box_y),new T.MeshStandardMaterial({color:0xe6b08b,side:T.DoubleSide,stencilWrite:true,stencilRef:0,stencilFunc:T.NotEqualStencilFunc}));
+      cap.position.set(c.box_x/2,c.box_y/2,clip.constant);cap.renderOrder=2;cap.onAfterRender=()=>renderer.clearStencil();group.add(cap);
+      const surface=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xd38e64,clippingPlanes:[clip]}));surface.renderOrder=3;group.add(surface);draw();
+    },
     show(c, s) {
+      cap=null;
       dispose();
       group = new T.Group();
       scene.add(group);

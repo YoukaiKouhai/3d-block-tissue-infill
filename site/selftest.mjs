@@ -31,6 +31,12 @@ try {
     await page.locator("#layer").fill("2");
     if (!(await page.locator("#cut").innerText()).includes("0.40 mm"))
       throw Error("Layer control failed");
+    await page.waitForSelector('#exportSTL:enabled',{timeout:90000});
+    await page.locator('#hideWalls').check();
+    const file=page.waitForEvent('download');
+    await page.locator('#exportSTL').click();
+    if(!(await file).suggestedFilename().endsWith('_seed42.stl'))throw Error('STL download failed');
+    console.log(await page.locator('#meshStatus').textContent());
   } finally {
     await browser.close();
   }
