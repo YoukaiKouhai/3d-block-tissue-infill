@@ -1,8 +1,8 @@
 import { fields, defaults, beds, encode, decode, validate } from "./config.js";
 import { packingJob, stoneHash } from "./worker-client.js";
 import { preview } from "./preview.js";
-import {meshPanel} from "./mesh-panel.js";
-import {slicePanel} from "./slice-panel.js";
+import { meshPanel } from "./mesh-panel.js";
+import { slicePanel } from "./slice-panel.js";
 const el = (id) => document.getElementById(id);
 const status = (text) => {
   el("status").textContent = text;
@@ -17,7 +17,7 @@ if (new URLSearchParams(location.search).has("selftest")) {
 function start() {
   let display, job, snapshot;
   slicePanel();
-  const exact=meshPanel((c,g)=>display?.exact(c,g));
+  const exact = meshPanel((c, g) => display?.exact(c, g));
   const form = el("controls");
   for (const [key, [name, , min, max]] of Object.entries(fields)) {
     const label = document.createElement("label");
@@ -174,7 +174,7 @@ function start() {
         s.stopping_reason,
       );
       status("Preview for seed " + c.seed + " · nominal spheres");
-      exact.prepare(snapshot,result);
+      exact.prepare(snapshot, result);
     } catch (e) {
       if (job === current) status(e.message);
     } finally {

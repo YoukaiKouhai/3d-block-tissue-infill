@@ -68,21 +68,71 @@
         <progress hidden></progress>
         <dl id="stats"></dl>
         <ul id="warnings"></ul>
-        <section id="exact" hidden><h2>Exact mesh</h2><p role="status" id="meshStatus"></p>
-        <button id="buildMesh">Build exact mesh</button><button id="cancelMesh" disabled>Cancel mesh</button>
-        <label class="check"><input id="hideWalls" type="checkbox" disabled> Hide walls in preview</label>
-        <button id="exportSTL" disabled>Export STL</button></section>
-        <p hidden id="bambuNote">Export STL for Bambu Studio. Its printer profiles handle startup and calibration.</p>
-        <section id="slicing"><h2>Ender toolpaths · Experimental</h2>
-        <p>Software-tested only. Preview the file in a G-code viewer and print a 20–30 mm coupon first. Supports stay off because material inside pores cannot be removed.</p>
-        <details id="sliceOptions"><summary>G-code settings</summary><div id="sliceSettings"></div>
-        <p>Set temperatures, bed leveling and priming for your printer, firmware and spool. Custom motion must pass the bounds check.</p>
-        <label>Start template<textarea id="startCode" rows="10"></textarea></label><label>End template<textarea id="endCode" rows="6"></textarea></label>
-        <label class="check"><input type="checkbox" id="largeSlice"> Allow estimated jobs above 2 million lines</label></details>
-        <button id="sliceNow" disabled>Build toolpaths</button><button id="cancelSlice" disabled>Cancel slicing</button>
-        <p id="sliceReport" role="status"></p><button id="gcode" disabled>Export G-code (.gcode)</button>
-        <div id="inspect" hidden><label>Toolpath layer<input id="pathLayer" type="range" min="1" max="1" list="marks"></label><datalist id="marks"></datalist>
-        <p id="layerReport"></p><canvas width="520" height="350" style="max-width:100%" id="paths"></canvas><small>Green perimeter · orange fill · gray travel</small></div></section>
+        <section id="exact" hidden>
+          <h2>Exact mesh</h2>
+          <p role="status" id="meshStatus"></p>
+          <button id="buildMesh">Build exact mesh</button
+          ><button id="cancelMesh" disabled>Cancel mesh</button>
+          <label class="check"
+            ><input id="hideWalls" type="checkbox" disabled /> Hide walls in
+            preview</label
+          >
+          <button id="exportSTL" disabled>Export STL</button>
+        </section>
+        <p hidden id="bambuNote">
+          Export STL for Bambu Studio. Its printer profiles handle startup and
+          calibration.
+        </p>
+        <section id="slicing">
+          <h2>Ender toolpaths · Experimental</h2>
+          <p>
+            Software-tested only. Preview the file in a G-code viewer and print
+            a 20–30 mm coupon first. Supports stay off because material inside
+            pores cannot be removed.
+          </p>
+          <details id="sliceOptions">
+            <summary>G-code settings</summary>
+            <div id="sliceSettings"></div>
+            <p>
+              Set temperatures, bed leveling and priming for your printer,
+              firmware and spool. Custom motion must pass the bounds check.
+            </p>
+            <label
+              >Start template<textarea
+                id="startCode"
+                rows="10"
+              ></textarea></label
+            ><label
+              >End template<textarea id="endCode" rows="6"></textarea>
+            </label>
+            <label class="check"
+              ><input type="checkbox" id="largeSlice" /> Allow estimated jobs
+              above 2 million lines</label
+            >
+          </details>
+          <button id="sliceNow" disabled>Build toolpaths</button
+          ><button id="cancelSlice" disabled>Cancel slicing</button>
+          <p id="sliceReport" role="status"></p>
+          <button id="gcode" disabled>Export G-code (.gcode)</button>
+          <div id="inspect" hidden>
+            <label
+              >Toolpath layer<input
+                id="pathLayer"
+                type="range"
+                min="1"
+                max="1"
+                list="marks" /></label
+            ><datalist id="marks"></datalist>
+            <p id="layerReport"></p>
+            <canvas
+              width="520"
+              height="350"
+              style="max-width: 100%"
+              id="paths"
+            ></canvas
+            ><small>Green perimeter · orange fill · gray travel</small>
+          </div>
+        </section>
         <button id="raise" hidden>Raise limits and regenerate</button>
         <details>
           <summary>Stone-list SHA-256</summary>
