@@ -8,8 +8,9 @@ For an existing installation, open the project folder in VS Code, select the pro
 `.venv\Scripts\python.exe` with **Python: Select Interpreter**, then open **main.py**
 and click **Run Python File**. Edit the variables at the top and save before running
 again. The initial settings preview a 30 mm cube using the Python packer and seed 42.
-Set ACTION to `"export"` to write STL and 3MF. Direct G-code requires
-`MODE = "stones_void"` and `PRINTER = "ender3v3se"`.
+Set ACTION to `"export"` to write STL and 3MF. For solid stones with empty pores,
+set `ACTION = "gcode"`, `ENGINE = "python"`, `MODE = "stones_solid"`, and
+`PRINTER = "ender3v3se"`. The G-code file is saved in the folder set by `OUT`.
 
 The solid-mode default is the C++17 engine. For an MSVC build, use a developer PowerShell with the x64 Desktop development with C++ tools and Windows SDK. Alternatively, after creating the virtual environment below and before installing the project, run `.\.venv\Scripts\python -m pip install ziglang==0.14.1 ninja`, set `$env:CMAKE_TOOLCHAIN_FILE="$pwd/cmake/zig.cmake"` and `$env:CMAKE_GENERATOR="Ninja"`, then set `$env:PATH="$pwd\.venv\Scripts;$env:PATH"`. The included CMake helpers use Zig from the virtual environment. Tested with 64-bit Python 3.13.
 
@@ -94,7 +95,9 @@ Stone fraction describes enclosed cavity volume in void mode. Adding a softer se
 .\.venv\Scripts\python -m tissue_infill gcode --mode stones_void --printer ender3v3se --box-x 20 --box-y 20 --box-z 6 --r-max 2 --first-height 0.2 --first-speed 12 --speed 20 --retract 0.6 --out out-ender
 ```
 
-The direct path supports rectangular stones_void parts. It centers the part on the Ender bed, samples circles at each layer midpoint, offsets one perimeter around each boundary, and clips alternating raster fill to the remaining interior. The first height is configurable; subsequent layers evenly divide the remaining height up to the requested nominal thickness. The viewer uses nominal complete layers. Extrusion uses relative M83 and length × layer thickness × line width divided by the area of 1.75 mm filament. Speeds are mm/s and retraction distance is mm.
+For a rectangular `stones_solid` part, the desktop slicer intersects the verified STL geometry at each layer midpoint. It prints the configured walls and floor, and places perimeters and raster fill inside the fused stones. Travel moves can cross pores with extrusion off. Both packing engines use this slicer. In `stones_void` mode, the slicer subtracts nominal circular cavities from the layer.
+
+The part is centered on the Ender bed. The first height is configurable; subsequent layers evenly divide the remaining height up to the requested nominal thickness. The viewer uses nominal complete layers. Extrusion uses relative M83 and length × layer thickness × line width divided by the area of 1.75 mm filament. Speeds are mm/s and retraction distance is mm.
 
 Edit templates/start.gcode and templates/end.gcode or pass --start and --end. The example start homes and heats to 220 °C nozzle / 50 °C bed. Set temperatures, bed leveling, priming and cooling for your actual firmware, surface and spool. The fixed-width slicer lacks variable-width gap fill, support planning, pressure tuning and dedicated bridge paths. Narrow walls may receive overlapping beads or incomplete fill. Inspect the generated file in a G-code preview and test a small coupon. Toolpaths were software-tested; physical prints have not been verified.
 

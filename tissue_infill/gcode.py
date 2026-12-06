@@ -1,4 +1,4 @@
-"""Experimental Cartesian Marlin slicer for a rectangular Ender void block."""
+"""Experimental Cartesian Marlin slicer for rectangular Ender blocks."""
 
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -6,8 +6,10 @@ from math import ceil, dist, isfinite, pi, sqrt
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from shapely import affinity
-from shapely.geometry import LineString, Point, Polygon, box
+import manifold3d as md
+import numpy as np
+from shapely import affinity, build_area
+from shapely.geometry import LinearRing, LineString, MultiLineString, Point, Polygon, box
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
@@ -42,6 +44,26 @@ def sections(p: Packing, z: float) -> Polygon:
     return box(0, 0, p.config.box_x, p.config.box_y).difference(unary_union(holes))
 
 
+def solid_body(p: Packing) -> md.Manifold:
+    """Use the same verified, noise-repaired mesh as the desktop STL export."""
+    from .solid_mesh import build
+
+    mesh = build(p)
+    body = md.Manifold(md.Mesh64(
+        np.ascontiguousarray(mesh.vertices, dtype=np.float64),
+        np.ascontiguousarray(mesh.faces, dtype=np.uint64),
+    ))
+    if body.status() != md.Error.NoError:
+        raise ValueError(f"Cannot slice the verified solid mesh: {body.status()}")
+    return body
+
+
+def solid_section(body: md.Manifold, z: float) -> BaseGeometry:
+    """Assemble closed contours, preserving holes and islands inside pores."""
+    rings = [LinearRing(points) for points in body.slice(z).to_polygons()]
+    return build_area(MultiLineString(rings))
+
+
 def parts(geom: BaseGeometry, kind: str) -> Iterator[BaseGeometry]:
     if geom.is_empty:
         return
@@ -52,7 +74,7 @@ def parts(geom: BaseGeometry, kind: str) -> Iterator[BaseGeometry]:
             yield from parts(child, kind)
 
 
-def paths(region: Polygon, width: float, vertical: bool) -> Iterator[list]:
+def paths(region: BaseGeometry, width: float, vertical: bool) -> Iterator[list]:
     """Offset perimeter centerlines; alternate raster axis and direction."""
     if vertical:
         region = affinity.affine_transform(region, [0, 1, 1, 0, 0, 0])
@@ -81,10 +103,8 @@ def paths(region: Polygon, width: float, vertical: bool) -> Iterator[list]:
 def generate(p: Packing, out: Path, t: Toolpath) -> Path:
     c = p.config
     c.validate()
-    if c.printer != "ender3v3se" or c.boundary or c.mode != "stones_void":
-        raise ValueError(
-            "Direct G-code requires an Ender 3 V3 SE, rectangular box and stones_void mode"
-        )
+    if c.printer != "ender3v3se" or c.boundary:
+        raise ValueError("Direct G-code requires an Ender 3 V3 SE and a rectangular box")
     values = [
         t.line_width,
         t.speed,
@@ -99,8 +119,9 @@ def generate(p: Packing, out: Path, t: Toolpath) -> Path:
         or t.retract < 0
     ):
         raise ValueError("Invalid speed, width, first layer or retraction")
+    max_width = c.wall_side_mm if c.mode == "stones_solid" else c.wall
     if (
-        not NOZZLE <= t.line_width <= c.wall
+        not NOZZLE <= t.line_width <= max_width
         or t.first_height > 0.32
         or t.line_width >= min(c.dims[:2])
     ):
@@ -114,6 +135,7 @@ def generate(p: Packing, out: Path, t: Toolpath) -> Path:
     start, end = t.start.read_text(), t.end.read_text()
     dx, dy = ((b - d) / 2 for b, d in zip(BEDS[c.printer][:2], c.dims[:2]))
     area = pi * (1.75 / 2) ** 2
+    body = solid_body(p) if c.mode == "stones_solid" else None
     out.mkdir(parents=True, exist_ok=True)
     dest = out / (basename(p) + ".gcode")
     tmp = NamedTemporaryFile("w", dir=out, delete=False, encoding="ascii", newline="\n")
@@ -126,7 +148,8 @@ def generate(p: Packing, out: Path, t: Toolpath) -> Path:
                 z = first + i * step
                 feed = 60 * (t.first_speed if i == 0 else t.speed)
                 f.write(f"; layer {i + 1}\nG0 Z{z:.5f} F600\n")
-                region = sections(p, z - thickness / 2)
+                midpoint = z - thickness / 2
+                region = solid_section(body, midpoint) if body is not None else sections(p, midpoint)
                 for path in paths(region, t.line_width, bool(i % 2)):
                     jump = (
                         last is not None

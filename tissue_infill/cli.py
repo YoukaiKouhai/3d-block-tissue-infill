@@ -57,7 +57,10 @@ def main(argv: list[str] | None = None) -> int:
             settings = Toolpath(
                 **{f.name: getattr(args, f.name) for f in fields(Toolpath)}
             )
+            warning_count = len(p.stats["warnings"])
             print(generate(p, args.out, settings))
+            for warning in p.stats["warnings"][warning_count:]:
+                print("WARNING:", warning, file=sys.stderr, flush=True)
         if args.action in ("export", "view"):
             warning_count = len(p.stats["warnings"])
             mesh = build_mesh(p, boundary)
